@@ -1,0 +1,223 @@
+// Задание 1
+public class Student implements Comparable<Student> {
+    private String name;
+    private int iDNumber;
+    private double gpa;   // итоговый балл
+
+    public Student(String name, int iDNumber, double gpa) {
+        this.name = name;
+        this.iDNumber = iDNumber;
+        this.gpa = gpa;
+    }
+
+    public int getIDNumber() { return iDNumber; }
+    public double getGpa()   { return gpa; }
+    public String getName()  { return name; }
+
+    // "Естественный" порядок — по номеру студенческого билета
+    @Override
+    public int compareTo(Student other) {
+        return Integer.compare(this.iDNumber, other.iDNumber);
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Student{name='%s', id=%d, gpa=%.2f}", name, iDNumber, gpa);
+    }
+}
+
+public class InsertionSort {
+    // Принимает массив полиморфных ссылок Comparable
+    public static void insertionSort(Comparable[] list) {
+        for (int i = 1; i < list.length; i++) {
+            Comparable key = list[i];
+            int j = i - 1;
+            // Сдвигаем элементы, которые "больше" key, вправо
+            while (j >= 0 && list[j].compareTo(key) > 0) {
+                list[j + 1] = list[j];
+                j--;
+            }
+            list[j + 1] = key;
+        }
+    }
+}
+
+public class TestStudentSort {
+    public static void main(String[] args) {
+        Student[] students = {
+            new Student("Иванов",   103, 4.2),
+            new Student("Петров",   101, 3.8),
+            new Student("Сидоров",  104, 4.7),
+            new Student("Кузнецов", 102, 3.5),
+            new Student("Смирнов",  105, 4.0)
+        };
+
+        System.out.println("До сортировки:");
+        for (Student s : students) System.out.println("  " + s);
+
+        InsertionSort.insertionSort(students);   // массив Student[] — это Comparable[]
+
+        System.out.println("\nПосле сортировки по iDNumber (вставками):");
+        for (Student s : students) System.out.println("  " + s);
+    }
+}
+
+// Задание 2
+import java.util.Comparator;
+
+public class SortingStudentsByGPA implements Comparator<Student> {
+    // По убыванию итогового балла
+    @Override
+    public int compare(Student a, Student b) {
+        return Double.compare(b.getGpa(), a.getGpa());
+    }
+}
+
+
+import java.util.Comparator;
+
+public class QuickSort {
+    public static void quickSort(Object[] list, Comparator cmp) {
+        quickSort(list, 0, list.length - 1, cmp);
+    }
+
+    private static void quickSort(Object[] list, int low, int high, Comparator cmp) {
+        if (low < high) {
+            int p = partition(list, low, high, cmp);
+            quickSort(list, low, p - 1, cmp);
+            quickSort(list, p + 1, high, cmp);
+        }
+    }
+
+    // Разбиение по опорному элементу (последний элемент)
+    private static int partition(Object[] list, int low, int high, Comparator cmp) {
+        Object pivot = list[high];
+        int i = low - 1;
+        for (int j = low; j < high; j++) {
+            if (cmp.compare(list[j], pivot) <= 0) {
+                i++;
+                Object tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+            }
+        }
+        Object tmp = list[i + 1]; list[i + 1] = list[high]; list[high] = tmp;
+        return i + 1;
+    }
+}
+
+import java.util.Arrays;
+
+public class TestGpaSort {
+    public static void main(String[] args) {
+        Student[] students = {
+            new Student("Иванов",   103, 4.2),
+            new Student("Петров",   101, 3.8),
+            new Student("Сидоров",  104, 4.7),
+            new Student("Кузнецов", 102, 3.5),
+            new Student("Смирнов",  105, 4.0)
+        };
+
+        System.out.println("До сортировки:");
+        Arrays.stream(students).forEach(s -> System.out.println("  " + s));
+
+        QuickSort.quickSort(students, new SortingStudentsByGPA());
+
+        System.out.println("\nПосле быстрой сортировки по GPA (по убыванию):");
+        Arrays.stream(students).forEach(s -> System.out.println("  " + s));
+    }
+}
+
+// Задание 3
+public class MergeStudents {
+
+    // Слияние двух уже отсортированных массивов по естественному порядку (Comparable)
+    public static Student[] merge(Student[] a, Student[] b) {
+        Student[] result = new Student[a.length + b.length];
+        int i = 0, j = 0, k = 0;
+
+        while (i < a.length && j < b.length) {
+            if (a[i].compareTo(b[j]) <= 0) result[k++] = a[i++];
+            else                            result[k++] = b[j++];
+        }
+        while (i < a.length) result[k++] = a[i++];
+        while (j < b.length) result[k++] = b[j++];
+        return result;
+    }
+}
+
+import java.util.Arrays;
+
+public class TestMerge {
+    public static void main(String[] args) {
+        Student[] list1 = {
+            new Student("Иванов",   103, 4.2),
+            new Student("Петров",   101, 3.8),
+            new Student("Сидоров",  105, 4.7)
+        };
+        Student[] list2 = {
+            new Student("Кузнецов", 102, 3.5),
+            new Student("Смирнов",  104, 4.0),
+            new Student("Орлов",    100, 4.5)
+        };
+
+        // Сортируем каждый список вставками 
+        InsertionSort.insertionSort(list1);
+        InsertionSort.insertionSort(list2);
+
+        Student[] merged = MergeStudents.merge(list1, list2);
+
+        System.out.println("Список 1 (отсортирован):");
+        Arrays.stream(list1).forEach(s -> System.out.println("  " + s));
+        System.out.println("Список 2 (отсортирован):");
+        Arrays.stream(list2).forEach(s -> System.out.println("  " + s));
+        System.out.println("\nОбъединённый отсортированный список:");
+        Arrays.stream(merged).forEach(s -> System.out.println("  " + s));
+    }
+}
+
+// Задание 4
+public class Book implements Comparable<Book> {
+    private String title;
+    private String author;
+    private int year;
+
+    public Book(String title, String author, int year) {
+        this.title = title;
+        this.author = author;
+        this.year = year;
+    }
+
+    @Override
+    public int compareTo(Book other) {
+        // Сначала по году издания (по возрастанию)
+        int byYear = Integer.compare(this.year, other.year);
+        if (byYear != 0) return byYear;
+        // При равенстве — по названию 
+        return this.title.compareTo(other.title);
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Book{%s, %s, %d}", title, author, year);
+    }
+}
+
+import java.util.Arrays;
+
+public class TestComparable {
+    public static void main(String[] args) {
+        Book[] books = {
+            new Book("Война и мир", "Толстой", 1869),
+            new Book("1984", "Оруэлл", 1949),
+            new Book("Преступление и наказание", "Достоевский", 1866),
+            new Book("Мастер и Маргарита", "Булгаков", 1967)
+        };
+
+        System.out.println("До сортировки:");
+        Arrays.stream(books).forEach(b -> System.out.println("  " + b));
+
+        Arrays.sort(books);   // использует Book.compareTo
+
+        System.out.println("\nПосле сортировки (по году, затем по названию):");
+        Arrays.stream(books).forEach(b -> System.out.println("  " + b));
+    }
+}
